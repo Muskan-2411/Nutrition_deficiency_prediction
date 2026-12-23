@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriPredict | AI Nutrition Deficiency Predictor</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a14;--panel:rgba(14,26,44,.6);--line:rgba(120,210,255,.16);--cy:#38e8ff;--mint:#3dffb0;--vio:#8c7bff;--pk:#ff5fd2;--tx:#dbe9f5;--mu:#8aa3b8}
+*{font-family:'Space Grotesk',sans-serif;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ linear-gradient(180deg,rgba(5,10,20,.55),rgba(5,10,20,.25) 40%,rgba(5,10,20,.7)),
+ radial-gradient(60% 50% at 85% 0%,rgba(140,123,255,.2),transparent),
+ radial-gradient(50% 45% at 0% 40%,rgba(56,232,255,.1),transparent),
+ linear-gradient(rgba(120,210,255,.035) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(120,210,255,.035) 1px,transparent 1px) 0 0/48px 48px}
+body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;left:-20vmax;top:20vh;border-radius:50%;background:radial-gradient(circle,rgba(140,123,255,.17),transparent 60%);filter:blur(40px);animation:drift 24s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(70vw,-12vh) scale(1.25)}}
+#bgvideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;opacity:.42;filter:saturate(1.15) contrast(1.05);pointer-events:none}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#cur{position:fixed;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(56,232,255,.13),transparent 65%);transition:transform .12s linear}
+#sp{position:fixed;top:0;left:0;height:3px;width:0;z-index:200;background:linear-gradient(90deg,var(--cy),var(--mint),var(--vio));box-shadow:0 0 14px var(--cy)}
+a{text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+.glow{background:linear-gradient(90deg,var(--cy),var(--mint),var(--vio),var(--cy));background-size:220% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:220% center}}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+
+.navbar{background:rgba(5,10,20,.72);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.navbar-brand{font-weight:700;color:#fff!important}
+.navbar-brand i{color:var(--mint);filter:drop-shadow(0 0 8px var(--mint))}
+.nav-link{color:var(--mu)!important;font-weight:500;border-radius:8px;padding:8px 14px!important;transition:.25s}
+.nav-link:hover,.nav-link.active{color:var(--cy)!important;background:rgba(56,232,255,.08)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:50px;background:var(--panel);font-size:.78rem;color:var(--cy)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+
+.btn-main,.predict-button{position:relative;display:inline-block;border:0;color:#02121c;font-weight:700;padding:14px 30px;border-radius:12px;background:linear-gradient(120deg,var(--cy),var(--mint));box-shadow:0 0 28px rgba(56,232,255,.35);transition:box-shadow .3s,transform .15s;overflow:hidden}
+.btn-main:hover,.predict-button:hover{color:#02121c;box-shadow:0 0 46px rgba(61,255,176,.6)}
+.btn-main::after,.predict-button::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn-main:hover::after,.predict-button:hover::after{left:130%}
+.btn-outline-main{display:inline-block;padding:13px 28px;border-radius:12px;border:1px solid var(--line);color:var(--tx);background:var(--panel);font-weight:500;transition:.3s}
+.btn-outline-main:hover{border-color:var(--cy);color:var(--cy)}
+
+/* hero */
+.hero{min-height:90vh;display:flex;align-items:center;padding:70px 0}
+.hero h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:700;line-height:1.02;letter-spacing:-2.5px}
+.hero-description{max-width:560px;color:var(--mu);font-size:1.1rem;line-height:1.75}
+.caret{display:inline-block;width:3px;height:.85em;margin-left:4px;vertical-align:-.05em;background:var(--mint);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.rise{opacity:0;transform:translateY(24px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+.rise:nth-child(2){animation-delay:.12s}.rise:nth-child(3){animation-delay:.24s}.rise:nth-child(4){animation-delay:.36s}.rise:nth-child(5){animation-delay:.48s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* hero visual: bio-core (replaces doctor photo) */
+.core{position:relative;width:min(100%,470px);aspect-ratio:1;margin:auto;transition:transform .15s;transform-style:preserve-3d}
+.core .ring{position:absolute;border-radius:50%;border:1px solid rgba(56,232,255,.28)}
+.r1{inset:0;border-style:dashed;animation:spin 40s linear infinite}
+.r2{inset:11%;border-color:rgba(61,255,176,.3);animation:spin 28s linear infinite reverse}
+.r3{inset:24%;border-color:rgba(140,123,255,.4);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{position:absolute;top:-17px;left:calc(50% - 17px);width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#071524;border:1px solid var(--cy);color:var(--cy);font:600 .62rem 'JetBrains Mono';box-shadow:0 0 18px rgba(56,232,255,.5)}
+.r1 .orb{animation:spin 40s linear infinite reverse}.r2 .orb{animation:spin 28s linear infinite}.r3 .orb{animation:spin 18s linear infinite reverse}
+.o2{top:auto;bottom:-17px;color:var(--mint);border-color:var(--mint);box-shadow:0 0 18px rgba(61,255,176,.5)}
+.o3{top:calc(50% - 17px);left:-17px;color:var(--pk);border-color:var(--pk);box-shadow:0 0 18px rgba(255,95,210,.5)}
+.helix{position:absolute;inset:30% 0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;filter:drop-shadow(0 0 10px rgba(56,232,255,.5))}
+.rung{position:relative;width:130px;height:9px}
+.rung i,.rung b{position:absolute;top:0;width:9px;height:9px;border-radius:50%;animation:strand 3.2s ease-in-out infinite;animation-delay:calc(var(--n)*-.22s)}
+.rung i{background:var(--cy)}.rung b{background:var(--pk);animation-direction:reverse;box-shadow:0 0 10px var(--pk)}
+.rung u{position:absolute;top:4px;left:50%;height:1px;width:120px;margin-left:-60px;background:linear-gradient(90deg,transparent,rgba(61,255,176,.8),transparent);animation:rungw 1.6s ease-in-out infinite;animation-delay:calc(var(--n)*-.11s)}
+@keyframes strand{0%,100%{transform:translateX(0) scale(.6);opacity:.55}50%{transform:translateX(121px) scale(1.25);opacity:1}}
+@keyframes rungw{0%,100%{transform:scaleX(.05)}50%{transform:scaleX(1)}}
+.core .scan{position:absolute;inset:18%;border-radius:50%;overflow:hidden;pointer-events:none}
+.core .scan::after{content:"";position:absolute;left:0;right:0;height:30%;top:-30%;background:linear-gradient(transparent,rgba(61,255,176,.22),transparent);animation:scan 3.4s linear infinite}
+@keyframes scan{to{top:100%}}
+.floating-card{position:absolute;padding:11px 15px;border-radius:14px;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);font-size:.82rem;font-weight:500;animation:bob 5s ease-in-out infinite}
+.floating-card i{color:var(--mint);margin-right:6px}
+.card-one{top:4%;left:-6%}
+.live{width:210px;padding:14px 16px;border-radius:16px}
+.live-h{display:flex;align-items:center;gap:8px;font-size:.62rem;letter-spacing:.8px;color:var(--cy);margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:8px;font-size:.72rem;margin-top:8px;color:var(--mu)}
+.bar-row>div{height:5px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar-row b{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--cy),var(--mint));box-shadow:0 0 10px var(--cy);animation:fill 3.6s ease-in-out infinite;animation-delay:var(--d)}
+.bar-row:first-of-type b{background:linear-gradient(90deg,var(--pk),var(--vio))}
+.bar-row em{font-style:normal;color:var(--tx);text-align:right}
+@keyframes fill{0%{width:0}35%,85%{width:var(--w)}100%{width:0}}.card-two{bottom:8%;right:-2%;animation-delay:-2.5s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* glass */
+.glass{position:relative;over                                                                x                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      flow:hidden;background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;transition:opacity .8s,transform .8s,border-color .35s,box-shadow .35s}
+.glass:hover{border-color:rgba(56,232,255,.5);box-shadow:0 0 40px rgba(56,232,255,.12)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(56,232,255,.11),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.glass:hover::after{opacity:1}
+.stat-card{padding:22px;text-align:center}
+.stat-card i{font-size:1.5rem;color:var(--cy)}
+.stat-number{font-size:1.5rem;font-weight:700;margin-top:6px}
+.stat-label{color:var(--mu);font-size:.82rem}
+.ticker{overflow:hidden;margin:30px 0 40px;border-block:1px solid var(--line);padding:16px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.ticker-track{display:flex;gap:56px;width:max-content;animation:tick 32s linear infinite}
+.ticker span{color:var(--mu);white-space:nowrap}.ticker i{color:var(--mint);margin-right:8px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* floating pill navbar */
+.navbar.sticky-top{top:12px;width:min(1180px,calc(100% - 24px));margin:12px auto 0;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+/* live risk preview */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.risk{position:relative;margin-top:34px;padding:26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(56,232,255,.06),rgba(140,123,255,.07))}
+.risk::before,.risk::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--cy);opacity:.7}
+.risk::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:22px}
+.risk::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:22px}
+.risk-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:22px;font-weight:700}
+.risk-h small{color:var(--mu);font-weight:400}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.gauge{text-align:center}
+.ring-g{--p:0;--c:var(--mint);position:relative;width:98px;height:98px;margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0);transition:--p .9s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 12px var(--c))}
+.ring-g::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#071524}
+.ring-g span{position:relative;font:600 1.2rem 'JetBrains Mono'}
+.gauge label{display:block;margin-top:12px;font-size:.84rem;color:var(--tx)}
+.gauge .lv{font:600 .7rem 'JetBrains Mono';color:var(--mu)}
+.top-c{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);font-size:.86rem;color:var(--mu);text-align:center}
+.top-c b{color:var(--cy)}
+@media(max-width:576px){.gauges{grid-template-columns:repeat(2,1fr)}}
+/* auth */
+#prediction{scroll-margin-top:70px}
+.navauth{border:1px solid var(--line);margin-left:6px}
+.auth-card{max-width:450px;padding:36px;border-radius:28px;transition:opacity .5s,transform .5s}
+.auth-card.out{opacity:0;transform:translateY(-14px) scale(.97)}
+.auth-card h3{font-weight:700;letter-spacing:-.5px}
+.auth-sub{color:var(--mu);font-size:.9rem;margin-bottom:22px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:26px;border-radius:14px;background:rgba(3,10,20,.7);border:1px solid var(--line)}
+.auth-tabs button{border:0;padding:10px;border-radius:10px;background:none;color:var(--mu);font-weight:500;transition:.25s}
+.auth-tabs button.on{color:#02121c;font-weight:700;background:linear-gradient(120deg,var(--cy),var(--mint));box-shadow:0 0 18px rgba(56,232,255,.3)}
+.pw{position:relative}
+.pw .form-control{padding-right:46px}
+.eye{position:absolute;right:6px;bottom:5px;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--mu)}
+.eye:hover{color:var(--cy)}
+.meter{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.auth-err{min-height:22px;margin-bottom:10px;font-size:.82rem;color:#ff7a9c}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(61,255,176,.07)}
+.welcome b{color:var(--mint)}
+.welcome button{border:1px solid var(--line);background:none;color:var(--tx);border-radius:10px;padding:6px 14px;font-size:.82rem;transition:.25s}
+.welcome button:hover{border-color:var(--cy);color:var(--cy)}
+.section{padding:100px 0}
+.section-title{font-weight:700;font-size:clamp(1.9rem,4vw,2.7rem);letter-spacing:-1px}
+.section-subtitle{color:var(--mu);max-width:620px;margin:auto}
+
+/* form */
+.prediction-card{padding:44px;border-radius:30px}
+.prediction-card::before{content:"";position:absolute;inset:0;border-radius:30px;padding:1.5px;background:conic-gradient(from var(--a,0deg),var(--cy),transparent 25%,var(--vio) 50%,transparent 75%,var(--cy));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:ang 7s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ang{to{--a:360deg}}
+.form-section-title{display:flex;align-items:center;gap:10px;font-weight:700;padding-bottom:10px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.form-section-title i{color:var(--mint)}
+.form-label{font-size:.82rem;color:var(--mu);margin-bottom:6px}
+.form-label i{color:var(--cy);margin-right:4px}
+.form-control,.form-select{background:rgba(3,10,20,.7);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 14px;transition:.25s}
+.form-control:focus,.form-select:focus{background:rgba(3,10,20,.9);color:#fff;border-color:var(--cy);box-shadow:0 0 0 4px rgba(56,232,255,.12),0 0 18px rgba(56,232,255,.2)}
+.form-control::placeholder{color:#5a7388}
+.form-select option{background:#0a1626}
+.progress-rail{height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-bottom:30px}
+.progress-rail div{height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mint));box-shadow:0 0 12px var(--cy);transition:width .4s}
+.privacy-note{font-size:.78rem;color:var(--mu)}
+.bmi-tag{font-size:.72rem;color:var(--mint)}
+
+/* features / steps */
+.feature-card{padding:34px 26px;height:100%;text-align:center}
+.feature-icon{width:70px;height:70px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;border-radius:20px;font-size:1.9rem;color:var(--cy);background:rgba(56,232,255,.08);border:1px solid var(--line);transition:.4s}
+.feature-card:hover .feature-icon{transform:rotate(-6deg) scale(1.1);box-shadow:0 0 30px rgba(56,232,255,.35)}
+.feature-card p,.step-card p{color:var(--mu);line-height:1.7;font-size:.92rem}
+.step-card{padding:26px;height:100%}
+.step-card::before{content:"";position:absolute;left:26px;right:26px;top:0;height:2px;background:linear-gradient(90deg,var(--cy),transparent)}
+.step-number{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:1.6rem;color:var(--mint)}
+
+.ai-box{padding:60px 30px;text-align:center;border-radius:30px;background:linear-gradient(135deg,rgba(140,123,255,.16),rgba(56,232,255,.08));border:1px solid var(--line)}
+.pipeline{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:34px}
+.pipeline-item{padding:14px 20px;border-radius:12px;background:rgba(3,10,20,.6);border:1px solid var(--line);font-size:.85rem;font-weight:500}
+.pipeline-item i{color:var(--cy);margin-right:6px}
+.pipeline-arrow{color:var(--mint);animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+
+.about-image{width:100%;aspect-ratio:1/1;max-height:460px;object-fit:contain;padding:28px;border-radius:26px;border:1px solid var(--line);background:radial-gradient(circle at 50% 45%,rgba(56,232,255,.14),rgba(3,10,20,.85) 70%);box-shadow:0 0 60px rgba(140,123,255,.22)}
+.about-content p{color:var(--mu);line-height:1.8}
+.technology-badge{display:inline-block;margin:3px;padding:6px 13px;border-radius:8px;border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--cy)}
+.cta-box{text-align:center;padding:64px 20px;border-radius:30px}
+footer{border-top:1px solid var(--line);padding:50px 0 24px;background:rgba(3,8,16,.7)}
+footer p{color:var(--mu);font-size:.86rem}
+.footer-link{color:var(--mu);margin-left:20px;transition:.25s}.footer-link:hover{color:var(--cy)}
+
+.reveal{opacity:0;transform:translateY(28px)}.reveal.in{opacity:1;transform:none}
+#loader{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(5,10,20,.92);backdrop-filter:blur(8px)}
+#loader.on{display:flex}
+.spin{width:70px;height:70px;border-radius:50%;border:3px solid rgba(56,232,255,.15);border-top-color:var(--cy);animation:spin 1s linear infinite}
+
+@media(max-width:991px){.hero{text-align:center}.hero-description{margin:auto}.floating-card{display:none}.prediction-card{padding:24px}.core{width:min(88%,400px);margin-top:20px}}
+@media(max-width:576px){.hero-buttons{flex-direction:column}.pipeline-arrow{display:none}.pipeline{flex-direction:column}.pipeline-item{width:100%}.section{padding:70px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise,.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="sp"></div>
+<div id="cur"></div>
+<video id="bgvideo" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <source src="{{ url_for('static', filename='videos/27019-361107952_medium.mp4') }}" type="video/mp4">
+</video>
+<canvas id="fx"></canvas>
+
+{% macro sel(name, label, icon, opts, col="col-12") %}
+<div class="{{ col }} mb-3">
+  <label class="form-label"><i class="bi bi-{{ icon }}"></i>{{ label }}</label>
+  <select class="form-select" name="{{ name }}">{% for o in opts %}<option>{{ o }}</option>{% endfor %}</select>
+</div>
+{% endmacro %}
+{% macro num(name, label, icon, ph, col="col-md-6", step="", id="") %}
+<div class="{{ col }} mb-3">
+  <label class="form-label"><i class="bi bi-{{ icon }}"></i>{{ label }}</label>
+  <input type="number" {% if step %}step="{{ step }}"{% endif %} {% if id %}id="{{ id }}"{% endif %} class="form-control" name="{{ name }}" placeholder="{{ ph }}" required>
+</div>
+{% endmacro %}
+{% set lmh = ['Low','Moderate','High'] %}
+{% set yn = ['No','Yes'] %}
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="bi bi-heart-pulse-fill me-2"></i>NutriPredict</a>
+    <span class="chip d-none d-lg-inline-flex ms-3 mono"><span class="dot"></span>AI ONLINE</span>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item"><a class="nav-link active" href="/"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#prediction"><i class="bi bi-clipboard2-pulse me-1"></i>Prediction</a></li>
+        <li class="nav-item"><a class="nav-link" href="#features"><i class="bi bi-grid me-1"></i>Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="/about"><i class="bi bi-info-circle me-1"></i>About</a></li>
+        <li class="nav-item"><a href="#prediction" class="nav-link navauth" id="navAuth"><i class="bi bi-box-arrow-in-right me-1"></i><span>Log in</span></a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="rise"><span class="chip mono"><i class="bi bi-stars"></i>Machine learning nutrition analysis</span></div>
+        <h1 class="mt-4 rise">Find nutrient gaps<br><span class="glow" id="typed">before they show up.</span><span class="caret"></span></h1>
+        <p class="hero-description mt-4 rise">Enter your health, diet and lifestyle details. Our ML model predicts a likely nutritional deficiency and suggests foods to fix it.</p>
+        <div class="d-flex gap-3 mt-4 hero-buttons rise">
+          <a href="#prediction" class="btn-main mag"><i class="bi bi-search-heart me-2"></i>Predict now</a>
+          <a href="#features" class="btn-outline-main">Explore features <i class="bi bi-arrow-down ms-1"></i></a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 justify-content-center justify-content-lg-start rise mono" style="font-size:.78rem;color:var(--mu)">
+          <span><i class="bi bi-check-circle-fill me-1" style="color:var(--mint)"></i>ML powered</span>
+          <span><i class="bi bi-lightning-fill me-1" style="color:var(--mint)"></i>Instant result</span>
+          <span><i class="bi bi-basket2-fill me-1" style="color:var(--mint)"></i>Food suggestions</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="core" id="tilt" aria-hidden="true">
+          <div class="ring r1"><span class="orb">Fe</span></div>
+          <div class="ring r2"><span class="orb o2">D</span></div>
+          <div class="ring r3"><span class="orb o3">B12</span></div>
+          <div class="scan"></div>
+          <div class="helix">{% for n in range(14) %}<div class="rung" style="--n:{{ n }}"><i></i><u></u><b></b></div>{% endfor %}</div>
+          <div class="floating-card card-one live">
+            <div class="live-h mono"><span class="dot"></span>LIVE NUTRIENT SCAN</div>
+            <div class="bar-row"><span>Iron</span><div><b style="--w:42%;--d:0s"></b></div><em class="mono">42%</em></div>
+            <div class="bar-row"><span>Vitamin D</span><div><b style="--w:68%;--d:.4s"></b></div><em class="mono">68%</em></div>
+            <div class="bar-row"><span>B12</span><div><b style="--w:85%;--d:.8s"></b></div><em class="mono">85%</em></div>
+          </div>
+          <div class="floating-card card-two"><i class="bi bi-basket2-fill"></i>Smart recommendation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {% for _ in range(2) %}{% for icon, n in [('droplet-half','Iron'),('sun','Vitamin D'),('lightning-charge','Vitamin B12'),('shield-plus','Calcium'),('egg-fried','Protein'),('brightness-high','Vitamin C'),('activity','Magnesium'),('flower1','Zinc')] %}<span><i class="bi bi-{{ icon }}"></i>{{ n }}</span>{% endfor %}{% endfor %}
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <div class="row g-3">
+      {% for icon, n, l in [('database-fill','5000+','Dataset records'),('cpu-fill','ML','Prediction engine'),('heart-pulse-fill','15+','Health parameters'),('stars','Smart','Recommendations')] %}
+      <div class="col-6 col-lg-3"><div class="glass stat-card"><i class="bi bi-{{ icon }}"></i><div class="stat-number mono">{{ n }}</div><div class="stat-label">{{ l }}</div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="prediction" class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chip mono"><i class="bi bi-clipboard2-pulse"></i>AI prediction</span>
+      <h2 class="section-title mt-3">Patient health details</h2>
+      <p class="section-subtitle" id="preSub">Log in to unlock the health form.</p>
+    </div>
+    <div class="glass auth-card mx-auto" id="authCard">
+      <div class="auth-tabs" role="tablist"><button type="button" class="on" data-m="login">Log in</button><button type="button" data-m="signup">Sign up</button></div>
+      <h3 id="authTitle">Welcome back</h3>
+      <p class="auth-sub" id="authSub">Log in to open the health form.</p>
+      <form id="authForm" novalidate>
+        <div class="mb-3" id="fName" hidden><label class="form-label" for="aName"><i class="bi bi-person"></i>Full name</label><input class="form-control" id="aName" autocomplete="name" placeholder="Your name"></div>
+        <div class="mb-3"><label class="form-label" for="aEmail"><i class="bi bi-envelope"></i>Email</label><input type="email" class="form-control" id="aEmail" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="mb-3 pw"><label class="form-label" for="aPass"><i class="bi bi-key"></i>Password</label><input type="password" class="form-control" id="aPass" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="eye" aria-label="Show password"><i class="bi bi-eye"></i></button><div class="meter" id="meter" hidden><i></i></div></div>
+        <div class="mb-3" id="fConf" hidden><label class="form-label" for="aConf"><i class="bi bi-shield-lock"></i>Confirm password</label><input type="password" class="form-control" id="aConf" autocomplete="new-password" placeholder="Repeat password"></div>
+        <div class="auth-err" id="aErr" role="alert"></div>
+        <button type="submit" class="predict-button w-100" id="aGo">Log in</button>
+      </form>
+      <div class="privacy-note mt-3 text-center"><i class="bi bi-shield-check me-1"></i>Accounts are stored only in this browser.</div>
+    </div>
+
+    <div class="glass prediction-card" id="formCard" hidden>
+      <div class="welcome"><span><i class="bi bi-person-check-fill me-2" style="color:var(--mint)"></i>Signed in as <b id="who"></b></span><button type="button" id="logout"><i class="bi bi-box-arrow-right me-1"></i>Log out</button></div>
+      <div class="progress-rail"><div id="bar"></div></div>
+      <form action="/predict" method="POST" id="predForm">
+        <div class="row g-5">
+          <div class="col-lg-6">
+            <div class="form-section-title"><i class="bi bi-person-vcard"></i>Personal &amp; body information</div>
+            <div class="row">
+              {{ num('Age','Age','calendar3','e.g. 22','col-12') }}
+              {{ sel('Gender','Gender','gender-ambiguous',['Male','Female']) }}
+              {{ num('Height_cm','Height (cm)','rulers','170',id='h') }}
+              {{ num('Weight_kg','Weight (kg)','weight-scale','65',id='w') }}
+              <div class="col-md-6 mb-3">
+                <label class="form-label"><i class="bi bi-calculator"></i>BMI <span class="bmi-tag mono" id="bmiTag"></span></label>
+                <input type="number" step="0.1" class="form-control" name="BMI" id="bmi" placeholder="Auto-filled" required>
+              </div>
+              {{ num('Daily_Water_Intake_L','Water intake (L)','droplet','2.5',step='0.1') }}
+            </div>
+            <div class="form-section-title mt-4"><i class="bi bi-apple"></i>Diet &amp; lifestyle</div>
+            <div class="row">
+              {{ sel('Diet_Type','Diet type','egg-fried',['Vegetarian','Non-Vegetarian']) }}
+              {{ sel('Fruits_Intake','Fruits','apple',lmh,'col-md-4') }}
+              {{ sel('Vegetable_Intake','Vegetables','carrot',lmh,'col-md-4') }}
+              {{ sel('Dairy_Intake','Dairy','cup-straw',lmh,'col-md-4') }}
+              {{ sel('Physical_Activity','Physical activity','person-walking',lmh) }}
+              {{ num('Sleep_Hours','Sleep hours','moon-stars','7.5','col-12','0.5') }}
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="form-section-title"><i class="bi bi-heart-pulse"></i>Health &amp; symptoms</div>
+            <div class="row">
+              {{ sel('Sunlight_Exposure','Sunlight exposure','sun',lmh) }}
+              {{ sel('Existing_Diseases','Existing diseases','hospital',['None','Diabetes','Hypertension','Anemia']) }}
+              {{ sel('Fatigue','Fatigue','emoji-dizzy',yn,'col-md-6') }}
+              {{ sel('Hair_Loss','Hair loss','scissors',yn,'col-md-6') }}
+              {{ sel('Weakness','Weakness','bandaid',yn,'col-md-6') }}
+              {{ sel('Pale_Skin','Pale skin','palette',yn,'col-md-6') }}
+              {{ sel('Bone_Pain','Bone pain','bone',yn,'col-md-6') }}
+              {{ sel('Muscle_Cramps','Muscle cramps','lightning',yn,'col-md-6') }}
+              {{ sel('Appetite','Appetite','egg',['Normal','Low']) }}
+              {{ sel('Smoking','Smoking','cigarette',yn,'col-md-6') }}
+              {{ sel('Alcohol_Consumption','Alcohol consumption','cup-hot',yn,'col-md-6') }}
+            </div>
+          </div>
+        </div>
+        <div class="risk" aria-live="polite">
+          <div class="risk-h"><span><i class="bi bi-radar me-2" style="color:var(--cy)"></i>Live risk preview</span><small class="mono">updates as you type</small></div>
+          <div class="gauges">
+            {% for k, l in [('iron','Iron'),('vitd','Vitamin D'),('b12','Vitamin B12'),('ca','Calcium')] %}
+            <div class="gauge"><div class="ring-g" id="g-{{ k }}"><span>0</span></div><label>{{ l }}</label><div class="lv" id="l-{{ k }}">LOW</div></div>
+            {% endfor %}
+          </div>
+          <div class="top-c" id="topc">Fill in your details to see which nutrient needs attention first.</div>
+        </div>
+        <div class="text-center mt-4 pt-4" style="border-top:1px solid var(--line)">
+          <button type="submit" class="predict-button mag"><i class="bi bi-stars me-2"></i>Predict deficiency</button>
+          <div class="privacy-note mt-3"><i class="bi bi-shield-check me-1"></i>Your information is used only to generate the prediction.</div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chip mono"><i class="bi bi-stars"></i>Key features</span>
+      <h2 class="section-title mt-3">Why choose NutriPredict?</h2>
+      <p class="section-subtitle">Simple machine learning help for better nutritional awareness.</p>
+    </div>
+    <div class="row g-4">
+      {% for icon, t, d in [('heart-pulse-fill','Health analysis','Analyze health, diet and lifestyle parameters to spot possible nutritional deficiencies.'),('cpu-fill','Machine learning','A trained model processes your information and generates a prediction.'),('basket2-fill','Food recommendations','Get food suggestions based on the predicted deficiency.')] %}
+      <div class="col-md-4"><div class="glass feature-card"><div class="feature-icon"><i class="bi bi-{{ icon }}"></i></div><h4>{{ t }}</h4><p>{{ d }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="chip mono"><i class="bi bi-diagram-3"></i>Simple process</span>
+      <h2 class="section-title mt-3">How it works</h2>
+    </div>
+    <div class="row g-4">
+      {% for n, t, d in [('01','Enter details','Add your health, diet and lifestyle information.'),('02','Data processing','Your inputs are cleaned and encoded for the model.'),('03','ML prediction','The trained model predicts a possible deficiency.'),('04','Recommendation','See the result and a list of suggested foods.')] %}
+      <div class="col-md-3"><div class="glass step-card"><div class="step-number">{{ n }}</div><h5 class="mt-2">{{ t }}</h5><p class="mb-0">{{ d }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <div class="ai-box">
+      <span class="chip mono"><i class="bi bi-cpu-fill"></i>Machine learning</span>
+      <h2 class="fw-bold mt-4">Smart nutrition insights</h2>
+      <p class="mt-3 mb-0" style="color:var(--mu)">From patient information to nutritional insight in one pipeline.</p>
+      <div class="pipeline">
+        <div class="pipeline-item"><i class="bi bi-person-fill"></i>Input data</div><div class="pipeline-arrow">→</div>
+        <div class="pipeline-item"><i class="bi bi-gear-fill"></i>Preprocessing</div><div class="pipeline-arrow">→</div>
+        <div class="pipeline-item"><i class="bi bi-cpu-fill"></i>ML model</div><div class="pipeline-arrow">→</div>
+        <div class="pipeline-item"><i class="bi bi-bar-chart-fill"></i>Prediction</div><div class="pipeline-arrow">→</div>
+        <div class="pipeline-item"><i class="bi bi-basket-fill"></i>Recommendation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6"><img src="{{ url_for('static', filename='images/logo.png') }}" class="about-image" alt="Nutrition Illustration"></div>
+      <div class="col-lg-6 about-content">
+        <span class="chip mono"><i class="bi bi-info-circle"></i>About the project</span>
+        <h2 class="mt-3 fw-bold">Built for better nutritional awareness</h2>
+        <p class="mt-3">NutriPredict is a Flask-based machine learning web app that predicts possible nutritional deficiencies from health, dietary and lifestyle information.</p>
+        <p>It combines data preprocessing, machine learning and food recommendations in one simple application.</p>
+        <div class="mb-4"><span class="technology-badge">Python</span><span class="technology-badge">Flask</span><span class="technology-badge">Pandas</span><span class="technology-badge">Scikit-learn</span><span class="technology-badge">Bootstrap</span></div>
+        <a href="/about" class="btn-main mag">Learn more<i class="bi bi-arrow-right ms-2"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <div class="glass cta-box">
+      <i class="bi bi-heart-pulse-fill" style="font-size:2.5rem;color:var(--mint)"></i>
+      <h2 class="mt-3 fw-bold">Ready to check your nutritional health?</h2>
+      <p class="mt-3" style="color:var(--mu)">Enter your details and see what the model predicts.</p>
+      <a href="#prediction" class="btn-main mag mt-3"><i class="bi bi-search-heart me-2"></i>Start prediction</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-md-6">
+        <div class="fw-bold fs-5"><i class="bi bi-heart-pulse-fill me-2" style="color:var(--mint)"></i>NutriPredict</div>
+        <p class="mt-2 mb-0">AI-based nutrition deficiency prediction system</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="mb-3"><a href="/" class="footer-link">Home</a><a href="#prediction" class="footer-link">Prediction</a><a href="/about" class="footer-link">About</a></div>
+        <p class="mb-1 mono">Python · Flask · Bootstrap · Scikit-learn</p>
+      </div>
+    </div>
+    <hr style="border-color:var(--line)">
+    <p class="text-center mb-0">© 2026 NutriPredict | College Mini Project</p>
+  </div>
+</footer>
+
+<div id="loader"><div class="spin"></div><p class="mono mt-4" style="color:var(--cy)">Analyzing your data…</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* background video */
+(function(){const v=document.getElementById('bgvideo');v.muted=true;
+ if(still){v.pause();v.removeAttribute('autoplay');return}
+ const p=v.play();if(p&&p.catch)p.catch(()=>addEventListener('click',()=>v.play(),{once:true}))})();
+
+/* neural particle field that reacts to the pointer */
+(function(){
+ const c=document.getElementById('fx'),x=c.getContext('2d');let W,H,P=[],m={x:-999,y:-999};
+ function size(){W=c.width=innerWidth;H=c.height=innerHeight;
+  P=Array.from({length:Math.min(80,Math.floor(W/20))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
+ addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY});
+ function draw(){
+  x.clearRect(0,0,W,H);
+  for(const p of P){
+   p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+   x.fillStyle='rgba(56,232,255,.7)';x.beginPath();x.arc(p.x,p.y,1.4,0,6.3);x.fill();
+   const d=Math.hypot(p.x-m.x,p.y-m.y);
+   if(d<170){x.strokeStyle='rgba(140,123,255,'+(.4*(1-d/170))+')';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(m.x,m.y);x.stroke()}
+  }
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+   const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
+   if(d<130){x.strokeStyle='rgba(61,255,176,'+(.16*(1-d/130))+')';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}
+  }
+  if(!still)requestAnimationFrame(draw);
+ }
+ addEventListener('resize',size);size();draw();
+})();
+
+/* cursor glow, scroll progress */
+(function(){
+ const cur=document.getElementById('cur'),sp=document.getElementById('sp');
+ addEventListener('pointermove',e=>{cur.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'});
+ addEventListener('scroll',()=>{const d=document.documentElement;sp.style.width=(scrollY/(d.scrollHeight-innerHeight)*100)+'%'},{passive:true});
+})();
+
+/* rotating headline words */
+(function(){
+ const el=document.getElementById('typed');if(still)return;
+ const words=['before they show up.','before fatigue starts.','with a single scan.','before they cost you.'];
+ let w=0,i=words[0].length,del=true;
+ (function tick(){
+  const t=words[w];
+  if(del){i--;if(i<=0){del=false;w=(w+1)%words.length}}else{i++;if(i>=words[w].length){del=true;el.textContent=words[w];return setTimeout(tick,2600)}}
+  el.textContent=words[w].slice(0,Math.max(i,0))||'\u00A0';
+  setTimeout(tick,del?28:55);
+ })();
+ setTimeout(()=>{},0);
+})();
+
+/* 3D tilt on the bio-core */
+(function(){
+ const t=document.getElementById('tilt');if(!t||matchMedia('(pointer:coarse)').matches)return;
+ t.addEventListener('mousemove',e=>{
+  const r=t.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
+  t.style.transform='perspective(800px) rotateY('+dx*14+'deg) rotateX('+(-dy*14)+'deg)'});
+ t.addEventListener('mouseleave',()=>t.style.transform='');
+})();
+
+/* magnetic buttons */
+document.querySelectorAll('.mag').forEach(b=>{
+ if(matchMedia('(pointer:coarse)').matches)return;
+ b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();
+  b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.28)+'px)'});
+ b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+
+/* BMI + progress + loader */
+(function(){
+ const f=document.getElementById('predForm'),h=document.getElementById('h'),w=document.getElementById('w'),
+  b=document.getElementById('bmi'),tag=document.getElementById('bmiTag'),bar=document.getElementById('bar');
+ function progress(){const r=[...f.querySelectorAll('input[required]')];bar.style.width=(r.filter(i=>i.value!=='').length/r.length*100)+'%'}
+ function bmi(){const H=parseFloat(h.value)/100,W=parseFloat(w.value);
+  if(H>0&&W>0){const v=W/(H*H);b.value=v.toFixed(1);tag.textContent=v<18.5?'· underweight':v<25?'· healthy':v<30?'· overweight':'· obese';progress()}}
+ h.addEventListener('input',bmi);w.addEventListener('input',bmi);f.addEventListener('input',progress);
+ f.addEventListener('submit',()=>document.getElementById('loader').classList.add('on'));
+})();
+
+/* live risk preview (quick estimate from inputs; final result comes from the ML model) */
+(function(){
+ const f=document.getElementById('predForm'),g=n=>f.elements[n]?f.elements[n].value:'',
+  y=n=>g(n)==='Yes'?1:0,lo=n=>g(n)==='Low'?1:0,
+  names={iron:'Iron',vitd:'Vitamin D',b12:'Vitamin B12',ca:'Calcium'};
+ function calc(){
+  const vg=g('Diet_Type')==='Vegetarian'?1:0,dis=g('Existing_Diseases'),ap=g('Appetite')==='Low'?1:0;
+  return{
+   iron:10+y('Pale_Skin')*22+y('Fatigue')*14+y('Weakness')*12+y('Hair_Loss')*12+(dis==='Anemia'?25:0)+vg*10+lo('Vegetable_Intake')*8,
+   vitd:10+lo('Sunlight_Exposure')*28+y('Bone_Pain')*22+y('Muscle_Cramps')*10+lo('Dairy_Intake')*10+y('Fatigue')*8+y('Weakness')*6,
+   b12:10+vg*28+y('Fatigue')*12+y('Weakness')*12+y('Pale_Skin')*10+ap*10+y('Alcohol_Consumption')*8+lo('Dairy_Intake')*8,
+   ca:10+y('Bone_Pain')*22+y('Muscle_Cramps')*22+lo('Dairy_Intake')*20+lo('Sunlight_Exposure')*10+y('Smoking')*6+y('Alcohol_Consumption')*6};
+ }
+ function update(){
+  const r=calc();let top='iron';
+  for(const k in r){
+   const v=Math.min(96,r[k]),el=document.getElementById('g-'+k);
+   el.style.setProperty('--p',v);el.firstElementChild.textContent=v;
+   const lv=v<35?['LOW','#3dffb0']:v<65?['MEDIUM','#ffd166']:['HIGH','#ff5fd2'];
+   el.style.setProperty('--c',lv[1]);
+   const l=document.getElementById('l-'+k);l.textContent=lv[0];l.style.color=lv[1];
+   if(r[k]>r[top])top=k;
+  }
+  document.getElementById('topc').innerHTML=r[top]<35?'Looking balanced so far. Keep adding details for a sharper preview.':'Top concern right now: <b>'+names[top]+'</b>. The ML model gives the final result.';
+ }
+ f.addEventListener('input',update);f.addEventListener('change',update);update();
+})();
+
+/* login / sign up gate (client-side, stored in this browser) */
+(function(){
+ const $=id=>document.getElementById(id),K='np_users',S='np_session';
+ const get=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
+ const put=u=>{try{localStorage.setItem(K,JSON.stringify(u))}catch(e){}};
+ async function hash(p,salt){const d=salt+p;
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h=5381;for(const c of d)h=(h*33)^c.charCodeAt(0);return'f'+(h>>>0).toString(16)}
+ let mode='login';
+ function setMode(m){mode=m;const su=m==='signup';
+  document.querySelectorAll('.auth-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('fName').hidden=!su;$('fConf').hidden=!su;$('meter').hidden=!su;
+  $('authTitle').textContent=su?'Create your account':'Welcome back';
+  $('authSub').textContent=su?'Sign up once, then fill in the health form.':'Log in to open the health form.';
+  $('aGo').textContent=su?'Create account':'Log in';
+  $('aPass').autocomplete=su?'new-password':'current-password';$('aErr').textContent=''}
+ document.querySelectorAll('.auth-tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+ $('authForm').querySelector('.eye').addEventListener('click',e=>{const i=$('aPass'),on=i.type==='password';
+  i.type=on?'text':'password';e.currentTarget.firstElementChild.className='bi bi-eye'+(on?'-slash':'')});
+ $('aPass').addEventListener('input',()=>{const p=$('aPass').value;
+  let sc=(p.length>=6)+(p.length>=10)+/[A-Z]/.test(p)*(/[a-z]/.test(p))+/\d/.test(p)+/[^A-Za-z0-9]/.test(p);
+  const m=$('meter').firstElementChild;m.style.width=Math.min(sc,4)*25+'%';m.style.background=sc<2?'#ff5fd2':sc<4?'#ffd166':'#3dffb0'});
+ function view(user){
+  const on=!!user,a=$('authCard'),f=$('formCard');
+  $('navAuth').querySelector('span').textContent=on?'Log out':'Log in';
+  $('navAuth').firstElementChild.className='bi bi-box-arrow-'+(on?'right':'in-right')+' me-1';
+  $('preSub').textContent=on?'Fill in every field. The bar below tracks your progress.':'Log in to unlock the health form.';
+  if(on){$('who').textContent=user;a.classList.add('out');
+   setTimeout(()=>{a.hidden=true;f.hidden=false;f.classList.add('reveal','in');f.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})},still?0:450)}
+  else{f.hidden=true;a.hidden=false;a.classList.remove('out')}}
+ function logout(){sessionStorage.removeItem(S);$('authForm').reset();setMode('login');view(null)}
+ $('logout').addEventListener('click',logout);
+ $('navAuth').addEventListener('click',e=>{if(sessionStorage.getItem(S)){e.preventDefault();logout()}});
+ $('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();const err=$('aErr'),em=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value,us=get();
+  if(!/^\S+@\S+\.\S+$/.test(em))return err.textContent='Enter a valid email address.';
+  if(pw.length<6)return err.textContent='Password must be at least 6 characters.';
+  if(mode==='signup'){
+   const nm=$('aName').value.trim();
+   if(nm.length<2)return err.textContent='Enter your full name.';
+   if(pw!==$('aConf').value)return err.textContent='Passwords do not match.';
+   if(us[em])return err.textContent='This email already has an account. Log in instead.';
+   const salt=Math.random().toString(36).slice(2);us[em]={name:nm,salt,h:await hash(pw,salt)};put(us);
+   sessionStorage.setItem(S,em);err.textContent='';view(nm)}
+  else{
+   const u=us[em];if(!u||u.h!==await hash(pw,u.salt))return err.textContent='Email or password is incorrect.';
+   sessionStorage.setItem(S,em);err.textContent='';view(u.name)}});
+ const cur=sessionStorage.getItem(S),u=get()[cur];
+ if(u){$('authCard').hidden=true;$('formCard').hidden=false;$('formCard').classList.add('reveal','in');$('who').textContent=u.name;
+  $('preSub').textContent='Fill in every field. The bar below tracks your progress.';
+  $('navAuth').querySelector('span').textContent='Log out';$('navAuth').firstElementChild.className='bi bi-box-arrow-right me-1'}
+})();
+
+/* card spotlight, scroll reveal, count-up */
+(function(){
+ document.querySelectorAll('.glass').forEach(g=>g.addEventListener('pointermove',e=>{
+  const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+ function count(el){const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;const to=+m[1];let s=null;
+  (function f(t){s=s||t;const p=Math.min((t-s)/1400,1);el.textContent=Math.floor(to*(1-Math.pow(1-p,3)))+m[2];if(p<1)requestAnimationFrame(f)})(performance.now())}
+ if(!('IntersectionObserver' in window))return;
+ const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');const n=e.target.querySelector('.stat-number');if(n)count(n);io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll('.stat-card,.feature-card,.step-card,.ai-box,.cta-box,.about-image,.prediction-card').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+/* =========================
+   Google Font
+========================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:#f4f8fb;
+    color:#333;
+}
+
+/* =========================
+   Navbar
+========================= */
+
+.navbar{
+    padding:15px 0;
+}
+
+.navbar-brand{
+    font-size:24px;
+    font-weight:700;
+}
+
+.nav-link{
+    color:white !important;
+    margin-left:18px;
+    transition:.3s;
+}
+
+.nav-link:hover{
+    color:#ffd43b !important;
+}
+
+/* =========================
+   Hero Section
+========================= */
+
+.hero{
+
+    background:linear-gradient(135deg,#0d6efd,#4dabf7);
+
+    color:white;
+
+    padding:80px 0;
+
+}
+
+.hero h1{
+
+    font-weight:700;
+
+    margin-bottom:20px;
+
+}
+
+.hero p{
+
+    font-size:18px;
+
+    margin-bottom:30px;
+
+}
+
+.hero-img{
+
+    width:80%;
+
+    animation:float 4s ease-in-out infinite;
+
+}
+
+@keyframes float{
+
+0%{
+
+transform:translateY(0);
+
+}
+
+50%{
+
+transform:translateY(-15px);
+
+}
+
+100%{
+
+transform:translateY(0);
+
+}
+
+}
+
+/* =========================
+   Cards
+========================= */
+
+.card{
+
+    border-radius:18px;
+
+    transition:.4s;
+
+}
+
+.card:hover{
+
+    transform:translateY(-8px);
+
+    box-shadow:0px 15px 35px rgba(0,0,0,.2);
+
+}
+
+/* =========================
+   Form
+========================= */
+
+label{
+
+    font-weight:600;
+
+}
+
+.form-control,
+
+.form-select{
+
+    border-radius:10px;
+
+    padding:10px;
+
+}
+
+.form-control:focus,
+
+.form-select:focus{
+
+    border-color:#0d6efd;
+
+    box-shadow:0 0 8px rgba(13,110,253,.3);
+
+}
+
+/* =========================
+   Buttons
+========================= */
+
+.btn-success{
+
+    border-radius:30px;
+
+    padding:12px 35px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.btn-success:hover{
+
+    transform:scale(1.05);
+
+}
+
+.btn-primary{
+
+    border-radius:30px;
+
+}
+
+/* =========================
+   Feature Icons
+========================= */
+
+.display-3{
+
+    margin-bottom:15px;
+
+}
+
+/* =========================
+   Result Card
+========================= */
+
+.result-card{
+
+    background:#fff;
+
+    padding:40px;
+
+    border-radius:20px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+
+    text-align:center;
+
+}
+
+.result-card h2{
+
+    color:#198754;
+
+    font-weight:700;
+
+}
+
+.result-card ul{
+
+    list-style:none;
+
+    padding:0;
+
+}
+
+.result-card li{
+
+    padding:8px;
+
+    font-size:18px;
+
+}
+
+/* =========================
+   About Page
+========================= */
+
+.about-box{
+
+    background:#fff;
+
+    border-radius:20px;
+
+    padding:40px;
+
+    box-shadow:0 10px 20px rgba(0,0,0,.15);
+
+}
+
+/* =========================
+   Footer
+========================= */
+
+footer{
+
+    margin-top:40px;
+
+    font-size:15px;
+
+}
+
+footer p{
+
+    margin-bottom:5px;
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media(max-width:768px){
+
+.hero{
+
+padding:50px 20px;
+
+text-align:center;
+
+}
+
+.hero-img{
+
+width:70%;
+
+margin-top:30px;
+
+}
+
+.navbar-brand{
+
+font-size:20px;
+
+}
+
+h1{
+
+font-size:32px;
+
+}
+
+}
